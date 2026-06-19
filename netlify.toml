@@ -1,0 +1,46 @@
+# NORD × Phoenix — static multi-page e-commerce platform + operator console.
+# Storefront at /, NORD IMS / OMS operator console at /admin/.
+# Zero build step — pure static files. Drag-and-drop this folder into Netlify,
+# or connect the repo with publish="." and an empty build command.
+
+[build]
+  publish = "."
+  command = ""
+  functions = "netlify/functions"
+
+# Serverless functions (Listing Library): scraping, enrichment, Shopify Admin API
+# upload, and large-catalogue export. Secrets live in Netlify env vars — never
+# client-side:  PROXY_URL · PROXY_TOKEN · ENRICH_API_KEY ·
+#               SHOPIFY_STORE · SHOPIFY_TOKEN · SHOPIFY_API_VERSION
+[functions]
+  node_bundler = "esbuild"
+
+# Pretty URLs (/products instead of /products.html)
+[[redirects]]
+  from = "/admin"
+  to = "/admin/index.html"
+  status = 301
+
+# Old Listing designer → unified Listing Library
+[[redirects]]
+  from = "/admin/listing-designer"
+  to = "/admin/listing-library.html"
+  status = 301
+
+# Security + caching headers
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Content-Type-Options = "nosniff"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+
+[[headers]]
+  for = "/assets/media/*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000"

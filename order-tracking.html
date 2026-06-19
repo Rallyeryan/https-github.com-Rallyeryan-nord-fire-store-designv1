@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Order tracking — NORD Fire</title>
+<link rel="stylesheet" href="assets/nord.css"/>
+</head>
+<body>
+<header id="sf-nav"></header>
+<main class="container" style="padding-bottom:60px;max-width:900px">
+  <div class="crumb"><a href="index.html">Home</a><span class="sep">/</span><b>Order tracking</b></div>
+  <div id="trkWrap"></div>
+</main>
+<footer id="sf-foot"></footer>
+<script src="assets/data.js"></script>
+<script src="assets/nord.js"></script>
+<script>
+NORD.storeChrome('track');
+var qp=new URLSearchParams(location.search);
+var fresh = qp.get('o');
+var order;
+try{ order=JSON.parse(localStorage.getItem('nordx_lastorder')); }catch(e){}
+if(!order){ // demo order from admin data
+  var o=NF.orders[2]; order={no:o.no,date:o.date,lines:o.lines,total:o.total};
+}
+var steps=[
+  {t:'Order placed',s:'Order received and confirmed',ic:'check'},
+  {t:'Payment confirmed',s:'Net-30 invoice raised',ic:'check'},
+  {t:'Picking & packing',s:'UK 3PL · Huboo Fulfilment',ic:'box'},
+  {t:'Dispatched',s:'DPD · tracking issued',ic:'truck'},
+  {t:'Out for delivery',s:'Expected today by 17:00',ic:'truck'},
+  {t:'Delivered',s:'Signed for on site',ic:'check'}
+];
+var cur = fresh?3:4; // fresh order = picking; otherwise out for delivery
+var lines=order.lines.map(function(l){var p=NF.find(l.sku);return '<div class="line" style="padding:12px 0"><div class="line-thumb" style="width:50px;height:50px">'+(p?NF.media(p):'')+'</div><div class="line-main"><div class="line-title" style="font-size:13.5px">'+NF.esc(l.title)+'</div><div class="line-sku">'+l.sku+' × '+l.qty+'</div></div><b style="font-size:13.5px">'+NORD.money(l.unit*l.qty)+'</b></div>';}).join('');
+
+document.getElementById('trkWrap').innerHTML=
+ (fresh?'<div class="card card-pad" style="background:var(--green-soft);border-color:#bdebcf;margin-bottom:24px;display:flex;gap:14px;align-items:center"><span style="color:var(--green)">'+NORD.ICON.check.replace(/width="15" height="15"/,'width="26" height="26"')+'</span><div><div style="font-weight:800;color:#157a41;font-size:18px">Thank you — order '+order.no+' is confirmed</div><div style="color:#1b7a45;font-size:13.5px">A confirmation has been sent. Track its progress below.</div></div></div>':'')
+ +'<div class="card-pad card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:24px"><div><div class="eyebrow">Order</div><div style="font-size:22px;font-weight:800;color:var(--head);font-family:var(--mono)">'+order.no+'</div></div>'
+ +'<div><div class="eyebrow">Placed</div><div style="font-weight:700;color:var(--head)">'+order.date+'</div></div>'
+ +'<div><div class="eyebrow">Total</div><div style="font-weight:700;color:var(--head)">'+NORD.money(order.total)+'</div></div>'
+ +'<div><div class="eyebrow">Carrier</div><div style="font-weight:700;color:var(--head)">DPD · TRK'+(order.no.replace(/\D/g,''))+'</div></div>'
+ +'<a class="btn btn-ghost btn-sm" href="invoice.html">View invoice</a></div>'
+ +'<div class="grid" style="grid-template-columns:1fr 320px;gap:24px;align-items:start">'
+ +'<div class="card card-pad"><h3 style="margin-bottom:20px">Tracking</h3><div class="track">'
+ + steps.map(function(s,i){ var cls=i<cur?'done':i===cur?'now':''; return '<div class="trk '+cls+'"><div class="trk-dot">'+(i<=cur?NORD.ICON.check:(i+1))+'</div><div><b>'+s.t+'</b><div><span>'+s.s+'</span></div></div></div>'; }).join('')
+ +'</div></div>'
+ +'<div class="card card-pad"><h3 style="margin-bottom:8px">Items</h3>'+lines+'<div class="sumrow tot"><span>Total</span><b>'+NORD.money(order.total)+'</b></div></div>'
+ +'</div>';
+</script>
+</body>
+</html>

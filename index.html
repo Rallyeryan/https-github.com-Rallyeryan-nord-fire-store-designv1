@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>NORD Fire — Specialist Fire-Safety Distribution</title>
+<meta name="description" content="Manufacturer-approved fire extinguishers, detection and job-ready kits. Specialist fire-safety distribution across the UK, EU, Asia and MEA."/>
+<link rel="stylesheet" href="assets/nord.css"/>
+</head>
+<body>
+<header id="sf-nav"></header>
+
+<main>
+  <!-- cinematic hero -->
+  <section class="hero">
+    <video id="heroVideo" autoplay muted loop playsinline>
+      <source src="assets/media/hero.mp4" type="video/mp4"/>
+    </video>
+    <div class="hero-fallback"></div>
+    <div class="container">
+      <div class="hero-in">
+        <div class="hero-eyebrow">NORD · HFI · GULF FIRE — Multi-territory platform</div>
+        <h1>Specialist fire-safety.<i>Engineered, not templated.</i></h1>
+        <p>Manufacturer-approved extinguishers, detection and job-ready kits — every SKU specified, certified and ready to defend a job. Built for contractors, FMs and specifiers.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary btn-lg" href="products.html">Browse the catalogue</a>
+          <a class="btn btn-ghost btn-lg" href="products.html?kits=1">Explore job-ready kits</a>
+        </div>
+        <div class="hero-stats" id="heroStats"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- brand marquee -->
+  <div class="marquee"><div class="marquee-track" id="marquee"></div></div>
+
+  <!-- categories -->
+  <section class="sec"><div class="container">
+    <div class="shead"><div><div class="eyebrow">/01 — Shop by category</div><h2>The whole fire-safety stack</h2></div><a href="products.html">All products →</a></div>
+    <div class="grid g3" id="catGrid"></div>
+  </div></section>
+
+  <!-- featured -->
+  <section class="sec" style="padding-top:0"><div class="container">
+    <div class="shead"><div><div class="eyebrow">/02 — Trade favourites</div><h2>Specified, certified, in stock</h2></div><a href="products.html?cat=Fire%20extinguishers">All extinguishers →</a></div>
+    <div class="grid g4" id="featGrid"></div>
+  </div></section>
+
+  <!-- kits -->
+  <section class="sec" style="padding-top:0"><div class="container">
+    <div class="shead"><div><div class="eyebrow">/03 — Job-ready kits</div><h2>Kits are the product</h2><p>Not simple bundles — defensible bills of materials, matched and certified for the job.</p></div><a href="products.html?kits=1">All kits →</a></div>
+    <div class="grid g3" id="kitGrid"></div>
+  </div></section>
+
+  <!-- trust band -->
+  <section class="sec" style="padding-top:0"><div class="container">
+    <div class="trust" id="trust"></div>
+  </div></section>
+</main>
+
+<footer id="sf-foot"></footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/nord.js"></script>
+<script>
+NORD.storeChrome('home');
+var t = NF.products('uk');
+
+// hero stats
+document.getElementById('heroStats').innerHTML = [
+  ['62','SKUs live · UK'],['12','categories'],['Next-day','UK dispatch'],['BS EN 3-7','certified']
+].map(function(s){ return '<div class="hero-stat"><b>'+s[0]+'</b><span>'+s[1]+'</span></div>'; }).join('');
+
+// marquee
+var brands=['FireClass','MAUS','Jalite','Jewel','Checkfire','Express Fire','PowerX','FirePower'];
+document.getElementById('marquee').innerHTML = brands.concat(brands).map(function(b){return '<span>'+b+'</span>';}).join('');
+
+// categories — pick representative product image per category
+var catOrder=['Fire extinguishers','Fire detection control panels','Smoke detectors','Alarm sounders & beacons','Fire suppression systems','Fire alarm kits'];
+var catSub={'Fire extinguishers':'Powder · CO₂ · Foam · AVD','Fire detection control panels':'FC500 addressable','Smoke detectors':'Optical · multi-sensor','Alarm sounders & beacons':'EN 54-3 / 54-23','Fire suppression systems':'Clean-agent & kitchen','Fire alarm kits':'Job-ready BoM'};
+document.getElementById('catGrid').innerHTML = catOrder.map(function(c){
+  var p=t.find(function(x){return x.category===c;}); if(!p)return '';
+  var n=t.filter(function(x){return x.category===c;}).length;
+  return '<a class="cattile" href="products.html?cat='+encodeURIComponent(c)+'"><div class="cattile-media">'+NF.media(p)+'</div>'
+   +'<div class="cattile-b"><div><b>'+c+'</b><div style="font-size:12px;color:var(--muted)">'+(catSub[c]||'')+'</div></div><span>'+n+' →</span></div></a>';
+}).join('');
+
+// featured
+var feat=['FPLB2','UK-FC5001L','PXC2','UK-DETMULTI','FPP6','FPWC6','PXW9','FPC5A'].map(function(s){return NF.find(s);}).filter(Boolean).slice(0,8);
+document.getElementById('featGrid').innerHTML = feat.map(NORD.pcard).join('');
+
+// kits
+document.getElementById('kitGrid').innerHTML = NF.kits('uk').slice(0,3).map(function(k){
+  return '<a class="cattile" href="product.html?sku='+encodeURIComponent(k.sku)+'"><div class="cattile-media">'+NF.media(k)+'</div>'
+   +'<div class="card-pad"><div class="pcard-cat">'+(k.category||'Kit')+'</div><div class="line-title" style="margin:5px 0">'+k.title+'</div>'
+   +'<div class="price" style="font-size:17px;margin-top:8px">'+NORD.money(NORD.priceOf(k))+'<small>ex VAT</small></div></div></a>';
+}).join('');
+
+// trust
+document.getElementById('trust').innerHTML = [
+  [NORD.ICON.shield,'Certified & approved','Every SKU carries BS EN, UKCA/CE and approval data, tracked to expiry.'],
+  [NORD.ICON.truck,'Next-day UK dispatch','Stocked lines ship next working day from the UK 3PL.'],
+  [NORD.ICON.doc,'Documents attached','Datasheets, DoCs and commissioning records on every product.'],
+  [NORD.ICON.bolt,'Hazmat-aware','UN1044 / ADR routing handled before checkout.']
+].map(function(x){return '<div>'+x[0]+'<div><b>'+x[1]+'</b><span>'+x[2]+'</span></div></div>';}).join('');
+</script>
+
+<!-- Hero video tweaks (persisted) -->
+<div id="heroTweaks" aria-label="Hero video controls">
+  <div class="ht-head"><b>Hero video</b><button id="htToggle" title="Hide">–</button></div>
+  <div class="ht-body" id="htBody">
+    <div class="ht-row"><label>Video scale <b id="htScaleV">70%</b></label>
+      <input type="range" id="htScale" min="30" max="100" step="1" value="70"></div>
+    <div class="ht-row"><label>Fit</label>
+      <div class="ht-seg" id="htFit"><button data-f="contain" class="on">Contain</button><button data-f="cover">Cover</button></div></div>
+    <div class="ht-row"><label>Text position <b id="htTextV">0px</b></label>
+      <input type="range" id="htText" min="0" max="180" step="2" value="0"></div>
+    <button class="ht-reset" id="htReset">Reset</button>
+  </div>
+</div>
+<style>
+#heroTweaks{position:fixed;right:18px;bottom:18px;z-index:120;width:228px;background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-lg);font-family:var(--font);overflow:hidden}
+#heroTweaks .ht-head{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-bottom:1px solid var(--line-2)}
+#heroTweaks .ht-head b{font-size:13px;color:var(--head)}
+#heroTweaks .ht-head button{border:none;background:var(--line-2);width:22px;height:22px;border-radius:6px;cursor:pointer;color:var(--muted);font-weight:800;line-height:1}
+#heroTweaks .ht-body{padding:14px}
+#heroTweaks.min .ht-body{display:none}
+#heroTweaks .ht-row{margin-bottom:13px}
+#heroTweaks .ht-row label{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--head);margin-bottom:7px}
+#heroTweaks .ht-row label b{color:var(--ember)}
+#heroTweaks .ht-seg{display:flex;background:var(--line-2);border-radius:8px;padding:3px;gap:2px}
+#heroTweaks .ht-seg button{flex:1;border:none;background:none;padding:6px 0;border-radius:6px;font-weight:700;font-size:12px;color:var(--muted);cursor:pointer}
+#heroTweaks .ht-seg button.on{background:#fff;color:var(--head);box-shadow:0 1px 3px rgba(17,22,29,.12)}
+#heroTweaks .ht-reset{width:100%;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px;font-weight:700;font-size:12px;color:var(--body);cursor:pointer}
+#heroTweaks .ht-reset:hover{border-color:var(--head);color:var(--head)}
+#heroVideo{transition:transform .15s ease}
+.hero-in{transition:transform .15s ease}
+</style>
+<script>
+(function(){
+  var DEF={scale:70,fit:'contain',texty:0};
+  var v=document.getElementById('heroVideo');
+  var hin=document.querySelector('.hero-in');
+  function read(){ try{return Object.assign({},DEF,JSON.parse(localStorage.getItem('nordx_hero_tweaks'))||{});}catch(e){return Object.assign({},DEF);} }
+  function write(s){ try{localStorage.setItem('nordx_hero_tweaks',JSON.stringify(s));}catch(e){} }
+  var s=read();
+  function apply(){
+    if(!v)return;
+    v.style.objectFit=s.fit;
+    v.style.transform='scale('+(s.scale/100)+')';
+    document.getElementById('htScaleV').textContent=s.scale+'%';
+    document.getElementById('htScale').value=s.scale;
+    document.querySelectorAll('#htFit button').forEach(function(b){b.classList.toggle('on',b.dataset.f===s.fit);});
+    if(hin)hin.style.transform='translateY('+s.texty+'px)';
+    document.getElementById('htTextV').textContent=s.texty+'px';
+    document.getElementById('htText').value=s.texty;
+  }
+  document.getElementById('htScale').addEventListener('input',function(e){ s.scale=+e.target.value; document.getElementById('htScaleV').textContent=s.scale+'%'; v.style.transform='scale('+(s.scale/100)+')'; write(s); });
+  document.querySelectorAll('#htFit button').forEach(function(b){ b.onclick=function(){ s.fit=b.dataset.f; apply(); write(s); }; });
+  document.getElementById('htText').addEventListener('input',function(e){ s.texty=+e.target.value; document.getElementById('htTextV').textContent=s.texty+'px'; if(hin)hin.style.transform='translateY('+s.texty+'px)'; write(s); });
+  document.getElementById('htReset').onclick=function(){ s=Object.assign({},DEF); apply(); write(s); };
+  document.getElementById('htToggle').onclick=function(){ document.getElementById('heroTweaks').classList.toggle('min'); var min=document.getElementById('heroTweaks').classList.contains('min'); this.textContent=min?'+':'–'; };
+  apply();
+})();
+</script>
+</body>
+</html>

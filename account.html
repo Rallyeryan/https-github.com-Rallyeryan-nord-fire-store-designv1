@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Account — NORD Fire</title>
+<link rel="stylesheet" href="assets/nord.css"/>
+</head>
+<body>
+<header id="sf-nav"></header>
+<main>
+  <div class="container"><div id="acctRoot"></div></div>
+</main>
+<footer id="sf-foot"></footer>
+<script src="assets/data.js"></script>
+<script src="assets/nord.js"></script>
+<script>
+NORD.storeChrome('');
+var I=NORD.ICON, ROLE=NORD.SHOP_ROLE;
+var root=document.getElementById('acctRoot');
+var pick='registered';
+
+function render(){
+  var u=NORD.shopUser();
+  if(u){ dashboard(u); } else { signin(); }
+}
+
+function signin(){
+  var roles=[['registered','Registered'],['client','Client'],['trade','Trade'],['guest','Guest']];
+  root.innerHTML='<div class="acct-wrap"><div class="acct-card">'
+   +'<div class="acct-head"><h1>Sign in to NORD</h1><p>Choose your account type — pricing and features adjust to your role.</p></div>'
+   +'<div class="acct-roles">'+roles.map(function(r){var m=ROLE[r[0]];return '<div class="acct-role'+(r[0]===pick?' on':'')+'" data-r="'+r[0]+'"><b>'+r[1]+'</b><span>'+m.tier+'</span></div>';}).join('')+'</div>'
+   +'<div id="roleSub" class="acct-err" style="color:var(--muted);text-align:center;font-size:12.5px;min-height:auto;margin:-8px 0 16px"></div>'
+   +'<div id="guestPane"></div>'
+   +'<div class="acct-staff"><a href="admin/index.html">'+I.shield+' Staff access · Operator console</a></div>'
+   +'</div></div>';
+  document.querySelectorAll('.acct-role').forEach(function(el){el.onclick=function(){pick=el.dataset.r;render();};});
+  var sub=document.getElementById('roleSub'); sub.textContent=ROLE[pick].sub;
+  var gp=document.getElementById('guestPane');
+  if(pick==='guest'){
+    gp.innerHTML='<p style="text-align:center;color:var(--muted);font-size:13.5px;line-height:1.6;margin-bottom:16px">Continue without an account — browse the full catalogue at list pricing. Sign in any time to save baskets and unlock trade pricing.</p>'
+     +'<a class="btn btn-primary btn-full" href="products.html">Browse as guest</a>';
+  } else {
+    var seed={registered:'customer@nordfire.co.uk',client:'client@harbourfm.co.uk',trade:'trade@bromleyfire.co.uk'}[pick];
+    var pwseed={registered:'customer',client:'client',trade:'trade'}[pick];
+    gp.innerHTML='<label class="acct-fld">Email<input id="aEmail" value="'+seed+'" autocomplete="username"></label>'
+     +'<label class="acct-fld">Password<input id="aPw" type="password" value="'+pwseed+'" autocomplete="current-password"></label>'
+     +'<div class="acct-err" id="aErr"></div>'
+     +'<button class="btn btn-primary btn-full" id="aBtn">Sign in</button>'
+     +'<div class="acct-divider">OR</div>'
+     +'<a class="acct-guest" href="products.html">Continue as guest →</a>'
+     +'<p class="acct-seed">Seeded · <b data-fill="customer@nordfire.co.uk|customer">customer@nordfire.co.uk / customer</b><br><b data-fill="client@harbourfm.co.uk|client">client@harbourfm.co.uk / client</b> · <b data-fill="trade@bromleyfire.co.uk|trade">trade@bromleyfire.co.uk / trade</b></p>';
+    function submit(){
+      var r=NORD.shopSignIn(document.getElementById('aEmail').value, document.getElementById('aPw').value);
+      if(r.err){ document.getElementById('aErr').textContent=r.err; return; }
+      location.href='account.html';
+    }
+    document.getElementById('aBtn').onclick=submit;
+    document.getElementById('aPw').addEventListener('keydown',function(e){if(e.key==='Enter')submit();});
+    gp.querySelectorAll('[data-fill]').forEach(function(b){b.onclick=function(){var p=b.dataset.fill.split('|');document.getElementById('aEmail').value=p[0];document.getElementById('aPw').value=p[1];};});
+  }
+}
+
+function dashboard(u){
+  var r=ROLE[u.role];
+  var tiles=[
+    [I.box,'Orders & tracking','View order history and track live shipments.','order-tracking.html'],
+    [I.heart,'Wishlist','Saved products and specs for later.','wishlist.html'],
+    [I.cart,'Basket','Items ready to quote or check out.','cart.html'],
+    [I.doc,'Quotes & RFQ','Request and review quotations.','admin/quotes.html'],
+    [I.shield,'Certifications','Datasheets and DoCs for your orders.','products.html'],
+    [I.user,'Account details','Company, delivery and billing info.','#']
+  ];
+  if(u.role==='trade'||u.role==='client'){ tiles.splice(3,0,[I.cards,'Credit & terms', (u.role==='trade'?'Net-30 · £25,000 limit · 33% used':'Agreed account terms'),'admin/customers.html']); }
+  root.innerHTML='<div class="acct-db">'
+   +'<div class="acct-hero"><span class="acct-hero-av">'+u.initials+'</span>'
+   +'<div class="acct-hero-x"><h1>Welcome back, '+u.name.split(' ')[0]+'</h1><p>'+(u.company?u.company+' · ':'')+u.email+'</p></div>'
+   +'<div class="acct-pricing"><span class="badge badge-ember" style="margin-bottom:6px;display:inline-block">'+r.label+'</span><b>'+r.pricing+'</b><span>your pricing tier</span></div></div>'
+   +'<div class="acct-grid">'+tiles.map(function(t){return '<a class="acct-tile" href="'+t[3]+'">'+t[0]+'<b>'+t[1]+'</b><span>'+t[2]+'</span></a>';}).join('')+'</div>'
+   +'<div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-ghost" href="products.html">Continue shopping</a><a class="btn btn-ghost" href="admin/index.html">Operator console</a><button class="btn btn-ghost" onclick="NORD.shopSignOut()">Sign out</button></div>'
+   +'</div>';
+}
+render();
+</script>
+</body>
+</html>

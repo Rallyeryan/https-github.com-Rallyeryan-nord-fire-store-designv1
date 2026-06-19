@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Product — NORD Fire</title>
+<link rel="stylesheet" href="assets/nord.css"/>
+</head>
+<body>
+<header id="sf-nav"></header>
+<main class="container" style="padding-bottom:60px" id="pdp"></main>
+<footer id="sf-foot"></footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/nord.js"></script>
+<script>
+NORD.storeChrome('ext');
+var qp=new URLSearchParams(location.search);
+var p = NF.find(qp.get('sku')) || NF.products('uk')[0];
+var E = NF.esc;
+var isKit = p.kind==='kit';
+
+function spec(p){
+  var rows=[];
+  if(p.fireRating) rows.push(['Fire rating', p.fireRating]);
+  if(p.fireClasses) rows.push(['Fire classes', p.fireClasses.join(' · ')]);
+  if(p.capacity) rows.push(['Capacity', p.capacity+' '+p.capacityUnit]);
+  rows.push(['Category', p.category]);
+  if(p.type) rows.push(['Type', p.type]);
+  if(p.certs) rows.push(['Certifications', p.certs]);
+  if(p.standards) rows.push(['Standards', p.standards]);
+  if(p.mark) rows.push(['Conformity mark', p.mark]);
+  if(p.approval_territory) rows.push(['Approved for', p.approval_territory]);
+  if(p.approval_expiry) rows.push(['Approval valid to', p.approval_expiry]);
+  if(p.lead) rows.push(['Lead time', p.lead]);
+  if(p.hazmat) rows.push(['Dangerous goods', p.hazmat]);
+  if(p.battery) rows.push(['Battery', p.battery]);
+  if(p.etim) rows.push(['ETIM / eCl@ss / UNSPSC', p.etim+' · '+(p.eclass||'—')+' · '+(p.unspsc||'—')]);
+  return rows;
+}
+
+var related = NF.products('uk').filter(function(x){return x.category===p.category && x.sku!==p.sku;}).slice(0,4);
+var kitList = (p.kit_contents||'').split(';').map(function(s){return s.trim();}).filter(Boolean);
+
+document.getElementById('pdp').innerHTML =
+ '<div class="crumb"><a href="index.html">Home</a><span class="sep">/</span><a href="products.html?cat='+encodeURIComponent(p.category)+'">'+E(p.category)+'</a><span class="sep">/</span><b>'+E(p.sku)+'</b></div>'
+ +'<div class="pdp-top">'
+ +'<div class="pdp-gal"><div class="pdp-stagewrap"><div class="pdp-stage">'+NF.media(p)+'</div></div>'
+   +(p.datasheet?'<a class="btn btn-ghost btn-block" href="'+p.datasheet+'" target="_blank" rel="noreferrer" style="margin-top:12px">'+NORD.ICON.doc+'Download datasheet</a>':'')+'</div>'
+ +'<div class="pdp-info">'
+   +'<div class="pdp-cat">'+E(p.brand||p.type||p.category)+'</div>'
+   +'<h1 class="pdp-title">'+E(p.title)+'</h1>'
+   +'<div class="pdp-meta"><span class="t-sku" style="background:#f1f3f8;padding:4px 9px;border-radius:5px">'+E(p.sku)+'</span>'
+     +(isKit?'<span class="badge badge-ember">Job-ready kit</span>':'')
+     +(p.hazmat?'<span class="badge badge-warning">'+NORD.ICON.haz+' Dangerous goods</span>':'')+'</div>'
+   +(p.fireClasses?'<div class="pdp-rate">'+NORD.fc(p.fireClasses)+'<div><b>'+p.fireRating+'</b><div class="muted" style="font-size:12px;font-family:var(--mono)">BS EN 3-7 rating</div></div></div>':'')
+   +'<div class="pdp-price">'+NORD.money(NORD.priceOf(p))+' <span style="font-size:14px;color:var(--muted);font-weight:600">ex VAT</span></div>'
+   +(NORD.tier()!=='T1'&&p.trade_price?'<div class="muted" style="font-size:13px">List '+NORD.money(p.price)+' · '+NORD.tier()+' trade pricing applied</div>':'')
+   +'<div class="pdp-buyrow"><div class="stepper"><button onclick="setQ(-1)">−</button><span id="qty">1</span><button onclick="setQ(1)">+</button></div>'
+     +'<button class="btn btn-primary btn-lg" style="flex:1" onclick="NORD.addCart(p.sku, +document.getElementById(\'qty\').textContent)">'+NORD.ICON.plus+'Add to basket</button>'
+     +'<button class="btn btn-ghost btn-icon btn-lg" id="favBtn" onclick="NORD.toggleWish(p.sku);syncFav()" aria-label="Wishlist">'+NORD.ICON.heart+'</button></div>'
+   +'<div class="pdp-assure"><span>'+NORD.ICON.truck+(p.lead||'Next working day')+'</span>'
+     +'<span class="sdot" style="color:var(--green)"><i></i>In stock · UK</span>'
+     +(p.hazmat?'<span class="sdot" style="color:var(--amber)">'+NORD.ICON.haz+E(p.hazmat)+'</span>':'')+'</div>'
+   +'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:18px">'+NORD.certList(p.certs,6)+'</div>'
+ +'</div></div>'
+ // detail
+ +'<div class="grid" style="grid-template-columns:1fr 330px;gap:30px;margin-top:48px;align-items:start">'
+   +'<div>'
+     +'<div class="card"><div class="card-h"><h3>Overview</h3></div><div class="card-b" style="color:var(--body);line-height:1.7">'+(p.body||'<p>'+E(p.title)+'</p>')+'</div></div>'
+     +(kitList.length?'<div class="card" style="margin-top:20px"><div class="card-h"><h3>Bill of materials</h3></div><div class="card-b"><ul style="list-style:none;display:flex;flex-direction:column;gap:10px">'+kitList.map(function(k){return '<li style="display:flex;gap:10px;align-items:center;font-size:14px;color:var(--head)"><span style="color:var(--ember)">'+NORD.ICON.check+'</span>'+E(k)+'</li>';}).join('')+'</ul></div></div>':'')
+     +'<div class="card" style="margin-top:20px"><div class="card-h"><h3>Technical data</h3></div><div class="card-b" style="padding-top:6px"><table class="spec"><tbody>'+spec(p).map(function(r){return '<tr><th>'+r[0]+'</th><td>'+E(r[1])+'</td></tr>';}).join('')+'</tbody></table></div></div>'
+   +'</div>'
+   +'<aside style="position:sticky;top:84px;display:flex;flex-direction:column;gap:16px">'
+     +'<div class="card card-pad"><div class="eyebrow" style="margin-bottom:12px">Documents</div>'
+       +['Datasheet','Declaration of Conformity','Commissioning record'].map(function(d){return '<a class="line" style="padding:11px 0;text-decoration:none" href="'+(p.datasheet||'#')+'" target="_blank" rel="noreferrer"><span style="color:var(--ember)">'+NORD.ICON.doc+'</span><span class="line-main"><span class="line-title" style="font-size:13.5px">'+d+'</span></span><span style="color:var(--muted)">'+NORD.ICON.arrow+'</span></a>';}).join('')
+       +'<p class="muted" style="font-size:11.5px;margin-top:8px">Downloads tracked against the trade-account record.</p></div>'
+     +'<div class="card card-pad" style="background:var(--ember-soft);border-color:#ffd9b3"><div style="font-weight:800;color:var(--ember-ink);margin-bottom:6px">Need it on trade terms?</div><p style="font-size:13px;color:var(--ember-ink)">Trade accounts get tiered pricing, Net-30 and RFQ. </p><a class="btn btn-primary btn-sm" href="admin/index.html" style="margin-top:10px">Open trade portal</a></div>'
+   +'</aside>'
+ +'</div>'
+ // related
+ +(related.length?'<div class="shead" style="margin-top:56px"><div><div class="eyebrow">Same category</div><h2>Related products</h2></div></div><div class="grid g4">'+related.map(NORD.pcard).join('')+'</div>':'');
+
+function setQ(d){ var el=document.getElementById('qty'); el.textContent=Math.max(1,(+el.textContent)+d); }
+function syncFav(){ document.getElementById('favBtn').classList.toggle('btn-primary', NORD.inWish(p.sku)); }
+syncFav();
+document.title = p.title + ' · NORD Fire';
+</script>
+</body>
+</html>

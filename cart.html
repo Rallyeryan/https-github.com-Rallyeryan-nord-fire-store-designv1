@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Basket — NORD Fire</title>
+<link rel="stylesheet" href="assets/nord.css"/>
+</head>
+<body>
+<header id="sf-nav"></header>
+<main class="container" style="padding-bottom:60px">
+  <div class="crumb"><a href="index.html">Home</a><span class="sep">/</span><b>Basket</b></div>
+  <h1 style="margin-bottom:6px;font-size:clamp(26px,3.4vw,36px);letter-spacing:-.02em">Your basket</h1>
+  <p class="muted" id="cartSub" style="margin-bottom:24px"></p>
+  <div id="cartWrap" class="grid" style="grid-template-columns:1fr 360px;gap:30px;align-items:start"></div>
+</main>
+<footer id="sf-foot"></footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/nord.js"></script>
+<script>
+NORD.storeChrome('home');
+function render(){
+  var c = NORD.cart();
+  var wrap=document.getElementById('cartWrap');
+  document.getElementById('cartSub').textContent = NORD.cartCount()+' item'+(NORD.cartCount()===1?'':'s')+(NORD.tier()!=='T1'?' · '+NORD.tier()+' trade pricing':' · list pricing');
+  if(!c.length){
+    wrap.style.gridTemplateColumns='1fr';
+    wrap.innerHTML='<div class="card card-pad" style="text-align:center;padding:70px"><div style="color:var(--muted)">'+NORD.ICON.cart.replace(/width="19" height="19"/,'width="40" height="40"')+'</div><h3 style="margin:14px 0 6px">Your basket is empty</h3><p class="muted" style="margin-bottom:18px">Add products or start from a job-ready kit.</p><a class="btn btn-primary" href="products.html">Browse the catalogue</a></div>';
+    return;
+  }
+  wrap.style.gridTemplateColumns='1fr 360px';
+  var sub=NORD.cartTotal();
+  var lines = c.map(function(l){ var p=NF.find(l.sku); if(!p)return '';
+    return '<div class="line"><div class="line-thumb">'+NF.media(p)+'</div>'
+     +'<div class="line-main"><a class="line-title" href="product.html?sku='+encodeURIComponent(p.sku)+'">'+NF.esc(p.title)+'</a><div class="line-sku">'+p.sku+(p.fireRating?' · '+p.fireRating:'')+'</div>'
+     +'<div style="margin-top:9px;display:flex;align-items:center;gap:14px"><div class="stepper"><button onclick="NORD.setCartQty(\''+p.sku+'\','+(l.qty-1)+');render()">−</button><span>'+l.qty+'</span><button onclick="NORD.setCartQty(\''+p.sku+'\','+(l.qty+1)+');render()">+</button></div>'
+     +'<button class="muted" style="font-size:12.5px" onclick="NORD.rmCart(\''+p.sku+'\');render()">Remove</button></div></div>'
+     +'<div style="text-align:right;min-width:90px"><div class="price" style="font-size:16px">'+NORD.money(NORD.priceOf(p)*l.qty)+'</div></div></div>';
+  }).join('');
+  var summary='<div class="card card-pad" style="position:sticky;top:84px">'
+   +'<h2 style="margin-bottom:16px;font-size:18px">Order summary</h2>'
+   +'<div class="sumrow"><span>Subtotal (ex VAT)</span><b>'+NORD.money(sub)+'</b></div>'
+   +'<div class="sumrow muted"><span>Delivery</span><span>Calculated at checkout</span></div>'
+   +'<div class="sumrow muted"><span>VAT (20%)</span><span>'+NORD.money(sub*0.2)+'</span></div>'
+   +'<div class="sumrow tot"><span>Total</span><b>'+NORD.money(sub*1.2)+'</b></div>'
+   +'<a class="btn btn-primary btn-block btn-lg" href="checkout.html" style="margin-top:16px">Proceed to checkout</a>'
+   +'<a class="btn btn-ghost btn-block" href="products.html" style="margin-top:10px">Continue shopping</a>'
+   +'<div style="display:flex;align-items:center;gap:8px;justify-content:center;margin-top:16px;font-size:12px;color:var(--muted)">'+NORD.ICON.shield.replace(/width="22" height="22"/,'width="14" height="14"')+'Secure checkout · Net-30 for trade accounts</div>'
+   +'</div>';
+  wrap.innerHTML='<div class="card card-pad" style="padding-top:6px">'+lines+'</div>'+summary;
+}
+render();
+</script>
+</body>
+</html>

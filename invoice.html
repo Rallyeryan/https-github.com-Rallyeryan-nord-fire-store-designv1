@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Invoice — NORD Fire</title>
+<link rel="stylesheet" href="assets/nord.css"/>
+<style>
+@media print{ #sf-nav,#sf-foot,.crumb,.inv-actions{display:none!important} body{background:#fff} .inv{box-shadow:none;border:none} }
+.inv{max-width:840px;margin:0 auto}
+.inv-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding-bottom:26px;border-bottom:1px solid var(--line)}
+.inv-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;padding:24px 0;border-bottom:1px solid var(--line)}
+.inv-grid .eyebrow{margin-bottom:6px}
+.inv-grid b{color:var(--head)}
+</style>
+</head>
+<body>
+<header id="sf-nav"></header>
+<main class="container" style="padding-bottom:60px">
+  <div class="crumb"><a href="index.html">Home</a><span class="sep">/</span><b>Invoice</b></div>
+  <div class="inv-actions" style="max-width:840px;margin:0 auto 16px;display:flex;justify-content:flex-end;gap:10px">
+    <a class="btn btn-ghost btn-sm" href="order-tracking.html">Track order</a>
+    <button class="btn btn-primary btn-sm" onclick="window.print()">Download / print PDF</button>
+  </div>
+  <div class="inv card card-pad" id="inv"></div>
+</main>
+<footer id="sf-foot"></footer>
+<script src="assets/data.js"></script>
+<script src="assets/nord.js"></script>
+<script>
+NORD.storeChrome('home');
+var order; try{ order=JSON.parse(localStorage.getItem('nordx_lastorder')); }catch(e){}
+if(!order){ var o=NF.orders[0]; order={no:o.no,date:o.date,lines:o.lines,total:o.total}; }
+var sub=order.total, vat=sub*0.2, ship=8.50, grand=sub+vat+ship;
+var rows=order.lines.map(function(l){return '<tr><td class="t-sku">'+l.sku+'</td><td class="t-strong">'+NF.esc(l.title)+'</td><td class="tar">'+l.qty+'</td><td class="tar">'+NORD.money(l.unit)+'</td><td class="tar t-strong">'+NORD.money(l.unit*l.qty)+'</td></tr>';}).join('');
+document.getElementById('inv').innerHTML=
+ '<div class="inv-head"><div><div style="display:flex;align-items:center;gap:10px"><span class="brand-mark">N</span><span class="brand-word">NORD<i style="color:var(--ember);font-style:normal">FIRE</i></span></div>'
+ +'<p class="muted" style="font-size:12.5px;margin-top:10px;line-height:1.6">NORD Fire & Safety Ltd<br>Unit 4, Kestrel Court, London SE1 9PG<br>VAT GB 412 7782 09 · hello@nordfire.co.uk</p></div>'
+ +'<div style="text-align:right"><div style="font-size:26px;font-weight:800;color:var(--head);letter-spacing:-.02em">INVOICE</div><div class="t-sku" style="margin-top:4px">'+order.no+'</div><div class="badge badge-success" style="margin-top:10px"><span class="badge-dot"></span>Paid · Net-30</div></div></div>'
+ +'<div class="inv-grid"><div><div class="eyebrow">Billed to</div><b>Bromley Fire & Electrical Ltd</b><div class="muted" style="font-size:13px;margin-top:4px">Unit 7, Cray Business Park<br>Bromley BR1 3RA<br>Acct #BR-4471 · T3 trade</div></div>'
+ +'<div><div class="eyebrow">Invoice date</div><b>'+order.date+'</b><div class="eyebrow" style="margin-top:14px">Due date</div><b>Net-30</b></div>'
+ +'<div><div class="eyebrow">Territory</div><b>NORD · United Kingdom</b><div class="eyebrow" style="margin-top:14px">Currency</div><b>GBP (£)</b></div></div>'
+ +'<table class="tbl" style="margin-top:8px"><thead><tr><th>SKU</th><th>Description</th><th class="tar">Qty</th><th class="tar">Unit</th><th class="tar">Amount</th></tr></thead><tbody>'+rows+'</tbody></table>'
+ +'<div style="display:flex;justify-content:flex-end;margin-top:20px"><div style="width:280px">'
+ +'<div class="sumrow"><span>Subtotal (ex VAT)</span><span>'+NORD.money(sub)+'</span></div>'
+ +'<div class="sumrow"><span>Delivery</span><span>'+NORD.money(ship)+'</span></div>'
+ +'<div class="sumrow"><span>VAT (20%)</span><span>'+NORD.money(vat)+'</span></div>'
+ +'<div class="sumrow tot"><span>Total due</span><b>'+NORD.money(grand)+'</b></div></div></div>'
+ +'<p class="muted" style="font-size:12px;margin-top:24px;border-top:1px solid var(--line);padding-top:16px">Payment terms: Net-30 from invoice date. Goods supplied under NORD authorised-distributor agreements. All products certified to the standards stated on each datasheet. Thank you for your business.</p>';
+</script>
+</body>
+</html>

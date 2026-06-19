@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Products — NORD Fire</title>
+<link rel="stylesheet" href="assets/nord.css"/>
+</head>
+<body>
+<header id="sf-nav"></header>
+<main class="container" style="padding-top:8px;padding-bottom:60px">
+  <div class="crumb"><a href="index.html">Home</a><span class="sep">/</span><b id="crumbCat">All products</b></div>
+  <div class="shead"><div><h1 id="plpTitle" style="font-size:clamp(26px,3.4vw,36px);letter-spacing:-.02em">All products</h1><p id="plpSub" class="muted"></p></div></div>
+  <div class="plp">
+    <aside class="filters">
+      <div class="card card-pad">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><span class="eyebrow">Refine</span><button id="clearF" class="btn btn-sm btn-line" style="display:none">Clear</button></div>
+        <div class="fgrp"><div class="fgrp-l">Category</div><div id="fCats"></div></div>
+        <div class="fgrp" style="margin-top:20px"><div class="fgrp-l">Fire class</div><div id="fClass"></div></div>
+        <div class="fgrp" style="margin-top:20px"><div class="fgrp-l">Availability</div>
+          <button class="fck" id="fStock"><i class="fbox"></i><span>In stock · UK</span></button>
+          <button class="fck" id="fKits"><i class="fbox"></i><span>Kits only</span></button>
+        </div>
+      </div>
+    </aside>
+    <div>
+      <div class="plp-bar">
+        <span class="res" id="resCount"></span>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="eyebrow" id="tierPill" style="display:none"></span>
+          <label class="eyebrow" style="display:flex;align-items:center;gap:8px">Sort
+            <select id="sortSel" class="select" style="width:auto;padding:7px 10px;text-transform:none;letter-spacing:0;font-family:var(--font);font-size:13px">
+              <option value="featured">Featured</option><option value="price-asc">Price: low→high</option><option value="price-desc">Price: high→low</option><option value="name">Name</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="grid g4" id="grid"></div>
+      <div id="empty" style="display:none;padding:60px;text-align:center;color:var(--muted)">No products match those filters.</div>
+    </div>
+  </div>
+</main>
+<footer id="sf-foot"></footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/nord.js"></script>
+<script>
+NORD.storeChrome('ext');
+var P = NF.products('uk');
+var qp = new URLSearchParams(location.search);
+var DETECT = ['Fire detection control panels','Smoke detectors','Heat detectors','Manual call points','Alarm sounders & beacons','Loop interface modules','Power supplies','Standby batteries'];
+var state = { cats:[], classes:[], stock:false, kits:qp.get('kits')==='1', q:(qp.get('q')||'').toLowerCase(), sort:'featured' };
+if(qp.get('cat')) state.cats=[qp.get('cat')];
+if(qp.get('group')==='detection') state.cats=DETECT.slice();
+
+var allCats = NF.cats('uk');
+var allClasses = ['A','B','C','D','F','Elec'];
+
+function render(){
+  // filter chips
+  document.getElementById('fCats').innerHTML = allCats.map(function(c){
+    var n=P.filter(function(p){return p.category===c;}).length;
+    var on=state.cats.indexOf(c)>=0;
+    return '<button class="fck '+(on?'on':'')+'" data-cat="'+c.replace(/"/g,'')+'"><i class="fbox">'+(on?NORD.ICON.check:'')+'</i><span>'+c+'</span><span class="ct">'+n+'</span></button>';
+  }).join('');
+  document.getElementById('fClass').innerHTML = allClasses.map(function(k){
+    var on=state.classes.indexOf(k)>=0;
+    return '<button class="fck '+(on?'on':'')+'" data-class="'+k+'"><i class="fbox">'+(on?NORD.ICON.check:'')+'</i><span>Class '+(k==='Elec'?'Electrical':k)+'</span></button>';
+  }).join('');
+  document.querySelectorAll('#fCats .fck').forEach(function(b){ b.onclick=function(){ toggle(state.cats,b.dataset.cat); render(); }; });
+  document.querySelectorAll('#fClass .fck').forEach(function(b){ b.onclick=function(){ toggle(state.classes,b.dataset.class); render(); }; });
+  document.getElementById('fStock').className='fck '+(state.stock?'on':''); document.getElementById('fStock').querySelector('.fbox').innerHTML=state.stock?NORD.ICON.check:'';
+  document.getElementById('fKits').className='fck '+(state.kits?'on':''); document.getElementById('fKits').querySelector('.fbox').innerHTML=state.kits?NORD.ICON.check:'';
+
+  var list = P.filter(function(p){
+    if(state.kits && p.kind!=='kit') return false;
+    if(state.cats.length && state.cats.indexOf(p.category)<0) return false;
+    if(state.classes.length && !(p.fireClasses||[]).some(function(c){return state.classes.indexOf(c)>=0;})) return false;
+    if(state.stock && !(p.ukStock>0)) return false;
+    if(state.q){ var s=(p.title+' '+p.sku+' '+(p.certs||'')+' '+p.category).toLowerCase(); if(s.indexOf(state.q)<0) return false; }
+    return true;
+  });
+  if(state.sort==='price-asc') list.sort(function(a,b){return NORD.priceOf(a)-NORD.priceOf(b);});
+  else if(state.sort==='price-desc') list.sort(function(a,b){return NORD.priceOf(b)-NORD.priceOf(a);});
+  else if(state.sort==='name') list.sort(function(a,b){return a.title.localeCompare(b.title);});
+
+  document.getElementById('grid').innerHTML = list.map(NORD.pcard).join('');
+  document.getElementById('empty').style.display = list.length?'none':'block';
+  document.getElementById('resCount').textContent = list.length+' result'+(list.length===1?'':'s');
+  var active = state.cats.length||state.classes.length||state.stock||state.kits;
+  document.getElementById('clearF').style.display = active?'inline-flex':'none';
+  // title
+  var title = state.kits?'Job-ready kits':(state.cats.length===1?state.cats[0]:(qp.get('group')==='detection'?'Detection & alarm':(state.q?'Search: “'+qp.get('q')+'”':'All products')));
+  document.getElementById('plpTitle').textContent=title; document.getElementById('crumbCat').textContent=title;
+  document.getElementById('plpSub').textContent = list.length+' of '+P.length+' products · certified to BS EN · next-day UK dispatch on stocked lines';
+  if(NORD.tier()!=='T1'){ var tp=document.getElementById('tierPill'); tp.style.display='inline'; tp.textContent=NORD.tier()+' trade pricing on'; }
+}
+function toggle(arr,v){ var i=arr.indexOf(v); if(i>=0)arr.splice(i,1); else arr.push(v); }
+document.getElementById('clearF').onclick=function(){ state.cats=[];state.classes=[];state.stock=false;state.kits=false; render(); };
+document.getElementById('fStock').onclick=function(){ state.stock=!state.stock; render(); };
+document.getElementById('fKits').onclick=function(){ state.kits=!state.kits; render(); };
+document.getElementById('sortSel').onchange=function(e){ state.sort=e.target.value; render(); };
+render();
+</script>
+</body>
+</html>

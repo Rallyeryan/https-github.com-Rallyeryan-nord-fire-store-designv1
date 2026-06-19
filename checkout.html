@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Checkout — NORD Fire</title>
+<link rel="stylesheet" href="assets/nord.css"/>
+</head>
+<body>
+<header id="sf-nav"></header>
+<main class="container" style="padding-bottom:60px">
+  <div class="crumb"><a href="index.html">Home</a><span class="sep">/</span><a href="cart.html">Basket</a><span class="sep">/</span><b>Checkout</b></div>
+  <h1 style="font-size:clamp(26px,3.4vw,36px);letter-spacing:-.02em;margin-bottom:18px">Checkout</h1>
+  <div class="steps" style="margin-bottom:24px"><div class="step done"><span class="n">✓</span>Basket</div><div class="bar"></div><div class="step on"><span class="n">2</span>Details & payment</div><div class="bar"></div><div class="step"><span class="n">3</span>Confirmation</div></div>
+  <div class="grid" style="grid-template-columns:1fr 360px;gap:30px;align-items:start">
+    <form id="coForm" onsubmit="return placeOrder(event)">
+      <div class="card card-pad"><h2 style="margin-bottom:16px;font-size:18px">Contact</h2>
+        <div class="frow"><div class="field"><label>Full name</label><input class="input" required value="D. Whitfield"></div><div class="field"><label>Company</label><input class="input" value="Bromley Fire & Electrical Ltd"></div></div>
+        <div class="frow"><div class="field"><label>Email</label><input class="input" type="email" required value="accounts@bromleyfire.co.uk"></div><div class="field"><label>Phone</label><input class="input" value="020 8467 0100"></div></div>
+      </div>
+      <div class="card card-pad" style="margin-top:20px"><h2 style="margin-bottom:16px;font-size:18px">Delivery address</h2>
+        <div class="field"><label>Address line 1</label><input class="input" required value="Unit 7, Cray Business Park"></div>
+        <div class="frow"><div class="field"><label>Town / city</label><input class="input" required value="Bromley"></div><div class="field"><label>Postcode</label><input class="input" required value="BR1 3RA"></div></div>
+      </div>
+      <div class="card card-pad" style="margin-top:20px"><h2 style="margin-bottom:14px;font-size:18px">Delivery method</h2>
+        <label class="line" style="padding:13px 0;cursor:pointer"><input type="radio" name="ship" checked style="accent-color:var(--ember)"><span class="line-main"><span class="line-title">Next working day — DPD</span><span class="line-sku">Order before 15:00 · stocked lines</span></span><b>£8.50</b></label>
+        <label class="line" style="padding:13px 0;cursor:pointer;border-bottom:none"><input type="radio" name="ship" style="accent-color:var(--ember)"><span class="line-main"><span class="line-title">Standard 2–3 day</span><span class="line-sku">Royal Mail Tracked 48</span></span><b>£4.95</b></label>
+      </div>
+      <div class="card card-pad" style="margin-top:20px"><h2 style="margin-bottom:14px;font-size:18px">Payment</h2>
+        <div class="seg" style="margin-bottom:16px"><button type="button" class="on" id="payCard" onclick="setPay('card')">Card</button><button type="button" id="payNet" onclick="setPay('net')">Net-30 trade</button></div>
+        <div id="payCardF"><div class="field"><label>Card number</label><input class="input" value="•••• •••• •••• 4471" ></div><div class="frow"><div class="field"><label>Expiry</label><input class="input" value="09 / 28"></div><div class="field"><label>CVC</label><input class="input" value="•••"></div></div></div>
+        <div id="payNetF" style="display:none"><div class="card-pad" style="background:var(--ember-soft);border-radius:var(--r-sm)"><div style="font-weight:700;color:var(--ember-ink)">Net-30 on account · Bromley Fire & Electrical Ltd</div><p style="font-size:13px;color:var(--ember-ink);margin-top:4px">T3 trade tier · £16,760 credit available · invoice on dispatch.</p></div></div>
+      </div>
+    </form>
+    <div class="card card-pad" style="position:sticky;top:84px" id="coSummary"></div>
+  </div>
+</main>
+<footer id="sf-foot"></footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/nord.js"></script>
+<script>
+NORD.storeChrome('home');
+function setPay(m){ document.getElementById('payCard').classList.toggle('on',m==='card'); document.getElementById('payNet').classList.toggle('on',m==='net'); document.getElementById('payCardF').style.display=m==='card'?'block':'none'; document.getElementById('payNetF').style.display=m==='net'?'block':'none'; }
+function renderSummary(){
+  var c=NORD.cart(); var sub=NORD.cartTotal(); var ship=8.50; var vat=(sub+ship)*0.2;
+  var lines=c.map(function(l){var p=NF.find(l.sku);if(!p)return '';return '<div class="line" style="padding:11px 0"><div class="line-thumb" style="width:48px;height:48px">'+NF.media(p)+'</div><div class="line-main"><div class="line-title" style="font-size:13px">'+NF.esc(p.short||p.title)+'</div><div class="line-sku">'+p.sku+' × '+l.qty+'</div></div><b style="font-size:13.5px">'+NORD.money(NORD.priceOf(p)*l.qty)+'</b></div>';}).join('');
+  document.getElementById('coSummary').innerHTML='<h3 style="margin-bottom:6px">Your order</h3><div style="max-height:280px;overflow:auto">'+(lines||'<p class="muted" style="padding:20px 0">Basket is empty. <a href="products.html" style="color:var(--ember)">Add products</a></p>')+'</div>'
+   +'<div class="sumrow"><span>Subtotal</span><span>'+NORD.money(sub)+'</span></div>'
+   +'<div class="sumrow"><span>Delivery</span><span>'+NORD.money(ship)+'</span></div>'
+   +'<div class="sumrow"><span>VAT (20%)</span><span>'+NORD.money(vat)+'</span></div>'
+   +'<div class="sumrow tot"><span>Total</span><b>'+NORD.money(sub+ship+vat)+'</b></div>'
+   +'<button form="coForm" class="btn btn-primary btn-block btn-lg" style="margin-top:16px"'+(c.length?'':' disabled')+'>Place order</button>';
+}
+function placeOrder(e){
+  e.preventDefault();
+  var c=NORD.cart(); if(!c.length) return false;
+  var no='NRD-'+(26230+Math.floor(Math.random()*700));
+  var order={no:no,date:new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}),lines:c.map(function(l){var p=NF.find(l.sku);return {sku:l.sku,title:p?p.title:l.sku,qty:l.qty,unit:p?NORD.priceOf(p):0,img:p?p.img:null};}),total:NORD.cartTotal()};
+  localStorage.setItem('nordx_lastorder', JSON.stringify(order));
+  NORD.clearCart();
+  location.href='order-tracking.html?o='+no;
+  return false;
+}
+renderSummary();
+</script>
+</body>
+</html>
