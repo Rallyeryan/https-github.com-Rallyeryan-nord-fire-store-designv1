@@ -2,7 +2,8 @@
 
 **Package reviewed:** `CoreFire_Tetrosyl_Netlify_Deploy.zip`
 **Reviewer:** Claude Code · **Date:** 2026-06-28
-**Outcome:** Errors found and corrected → `CoreFire_Tetrosyl_Netlify_Deploy_FIXED.zip` (Netlify drag-and-drop ready)
+**Outcome:** All errors found and corrected → `CoreFire_Tetrosyl_Netlify_Deploy_FIXED.zip` (Netlify drag-and-drop ready)
+**Status:** 6 errors actioned (3 stale-data + 3 reskin legibility). Component script syntax-checked; both dashboards smoke-tested.
 
 ---
 
@@ -39,6 +40,18 @@ The estate was re-costed at some point (**Bury 226→246**, **Newgate House 110�
 ### 2.3 — `controls.html` · missing nav link `[FIXED]`
 - **Was:** nav lacked the "Proposals ↗" link present on every other page.
 - **Fix:** added it for consistency.
+
+### 2.4 — `Client Portal.dc.html` · invisible button/tab labels `[FIXED]`
+- **Was:** the monochrome reskin changed the accent from red → near-white (`#e9e9e9`) but left JS-generated buttons on **white text** — so primary CTAs ("Execute agreement", "Go to Works Delivery", "Open signable RAMS", "Download complete site pack"), the active tab label, and the locked-notice button rendered white-on-near-white (effectively invisible). The `nord-skin` override only patches class-based elements, not these inline/React ones.
+- **Fix:** set those four spots' text to `#111` (dark), matching the dark-on-light convention used by the template-level buttons.
+
+### 2.5 — `Client Portal.dc.html` · invisible printed certificate headings `[FIXED]`
+- **Was:** `printDoc()` (Handover / O&M / Completion / Acceptance printouts) styled `<h2>` headings `#e9e9e9` — near-white on white paper.
+- **Fix:** headings + underline set to `#111` so printed certificates are legible.
+
+### 2.6 — `dashboard.html` · off-theme stray red `[FIXED]`
+- **Was:** the "Approved & signed" KPI used a leftover red gradient (`#ff5a5a`) and the text-selection colour was white-on-light — both missed by the monochrome reskin.
+- **Fix:** KPI gradient aligned to `index.html`'s greyscale; selection set to dark-on-light.
 
 ---
 
